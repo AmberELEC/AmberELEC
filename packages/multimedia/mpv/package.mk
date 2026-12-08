@@ -19,9 +19,10 @@ pre_configure_target() {
 
 configure_target() {
   cd ${PKG_BUILD}
-  # mpv enables its internal talloc canary checks unless NDEBUG is defined,
-  # which makes the shipped binary abort on the first allocation.
-  export CFLAGS="${CFLAGS} -DNDEBUG"
+  # Restore pre-GCC 15 union padding initialization.
+  if [ "$(${CC} -dumpversion | cut -d. -f1)" -ge 15 ]; then
+    export CFLAGS="${CFLAGS} -fzero-init-padding-bits=unions"
+  fi
   ${PKG_BUILD}/waf configure --enable-sdl2 --enable-sdl2-gamepad --disable-pulse --enable-egl --disable-libbluray --disable-gl --disable-manpage-build --disable-libplacebo
 }
 
